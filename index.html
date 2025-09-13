@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delicious - Recipe Haven</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        .font-playfair {
+            font-family: 'Playfair Display', serif;
+        }
+        .recipe-card {
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+        }
+        .recipe-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        .dark .dark-mode-icon .fa-sun { display: inline-block; }
+        .dark .dark-mode-icon .fa-moon { display: none; }
+        .light .dark-mode-icon .fa-sun { display: none; }
+        .light .dark-mode-icon .fa-moon { display: inline-block; }
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #2d3748;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #4a5568;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200">
+
+    <!-- Header -->
+    <header class="bg-white dark:bg-gray-800 shadow-md p-4 sticky top-0 z-40">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-3xl font-playfair text-amber-600">Delicious</h1>
+            <div class="flex items-center space-x-4">
+                <div class="relative">
+                    <input type="text" id="search-bar" placeholder="Search for recipes..." class="border rounded-full py-2 px-4 w-40 md:w-64 bg-gray-100 dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <i class="fas fa-search absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                </div>
+                <button id="dark-mode-toggle" class="text-xl text-gray-600 dark:text-gray-300 p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700">
+                    <span class="dark-mode-icon">
+                        <i class="fas fa-moon"></i>
+                        <i class="fas fa-sun"></i>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-4 md:p-8">
+
+        <!-- Recipe of the Day -->
+        <section class="mb-12">
+            <h2 class="text-3xl font-playfair mb-6 text-center">Recipe of the Day</h2>
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden md:flex items-center">
+                
+                <div class="md:w-1/2 h-64 md:h-auto">
+                     <img src="SpicyMango.jpg" alt="Spicy Mango & Avocado Tacos" class="w-full h-full object-cover">
+                </div>
+                <div class="md:w-1/2 p-6 md:p-8">
+                    <h3 class="text-2xl font-bold font-playfair mb-3">Spicy Mango & Avocado Tacos</h3>
+                    <p class="mb-4">A refreshing and zesty twist on classic tacos. The sweetness of mango pairs perfectly with creamy avocado and a hint of spice, creating a perfect summer meal.</p>
+                    <div class="flex items-center mb-4 text-amber-500">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                        <span class="text-gray-600 dark:text-gray-400 ml-2">4.8 (24 reviews)</span>
+                    </div>
+                    <button class="view-recipe-btn bg-amber-600 text-white font-semibold py-2 px-5 rounded-full hover:bg-amber-700 transition" data-recipe-id="tacos">View Recipe</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- All Recipes -->
+        <section>
+            <h2 class="text-3xl font-playfair mb-8 text-center">Explore Recipes</h2>
+            <div id="recipe-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <!-- Recipe cards will be injected here by JavaScript -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-gray-800 shadow-inner mt-12 py-8">
+        <div class="container mx-auto text-center">
+            <p class="font-playfair text-2xl text-amber-600 mb-3">Delicious</p>
+            <p class="text-gray-600 dark:text-gray-400 mb-4">Sharing the joy of cooking, one recipe at a time.</p>
+            <div class="flex justify-center space-x-6 text-xl">
+                <a href="#" class="text-gray-500 hover:text-amber-600"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="text-gray-500 hover:text-amber-600"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="text-gray-500 hover:text-amber-600"><i class="fab fa-pinterest-p"></i></a>
+                <a href="#" class="text-gray-500 hover:text-amber-600"><i class="fab fa-twitter"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Recipe Modal -->
+    <div id="recipe-modal" class="modal fixed inset-0 bg-black bg-opacity-70 z-50 hidden items-center justify-center opacity-0">
+        <div id="modal-content" class="bg-white dark:bg-gray-800 rounded-lg shadow-2xl w-11/12 md:w-3/4 lg:w-1/2 max-h-[90vh] overflow-y-auto transform scale-95 transition-transform duration-300">
+            <!-- Modal content will be injected here -->
+        </div>
+    </div>
+
+    <script>
+        const recipes = [
+            {
+                id: 'laal-maas',
+                title: 'Rajasthani Dal Baati Churma',
+                image: 'DalBaati.jpg',
+                description: 'Rajasthan ki sirf ek hi pehchan... Daal bati churma hai vaha ki shaan.',
+                rating: 4.9,
+                reviews: 58,
+                ingredients: [
+                    '2 cups whole wheat flour', '¼ cup semolina', 'Water or milk, as needed to knead', '¼ tsp baking powder', '¼ cup ghee', 'Salt to taste', '3-4 baked batis', '2 tbsp ghee', '3 tbsp powdered sugar', '2 tbsp chopped cashews and almonds'
+                ],
+                instructions: [
+                    'In a large bowl, combine the wheat flour, semolina, salt, baking powder, and ghee. Mix until the flour is moist.',
+                    'Gradually add water or milk and knead into a stiff dough..',
+                    'Add sliced onions and cook until golden brown.',
+                    'Add ginger-garlic paste and cook for a minute.',
+                    'Add the mutton and sear on high heat.',
+                    'Add the red chilli paste, turmeric, and salt. Cook for 5-7 minutes.',
+                    'Whisk yogurt and add it to the mutton. Cook until oil separates.',
+                    'Add 2 cups of water, close the lid and pressure cook for 15-20 minutes or until mutton is tender.',
+                    'Garnish with fresh coriander and serve hot with bajra roti.'
+                ]
+            },
+            {
+                id: 'pasta-primavera',
+                title: 'Pasta Primavera',
+                image: 'PastaPrimavera.jpg',
+                description: 'A delightful Italian dish celebrating the fresh vegetables of spring. Light, colorful, and full of flavor.',
+                rating: 4.7,
+                reviews: 45,
+                ingredients: [
+                    '300g Fettuccine pasta', '1 cup Broccoli florets', '1 cup Cherry tomatoes, halved', '1 Bell pepper, sliced', '1 Zucchini, sliced', '2 cloves Garlic, minced', '1/4 cup Olive oil', '1/2 cup Parmesan cheese', 'Salt and pepper to taste'
+                ],
+                instructions: [
+                    'Cook pasta according to package directions. Drain, reserving 1/2 cup of pasta water.',
+                    'While pasta is cooking, heat olive oil in a large skillet over medium heat.',
+                    'Add garlic and cook for 30 seconds until fragrant.',
+                    'Add broccoli, bell pepper, and zucchini. Cook until tender-crisp, about 5-7 minutes.',
+                    'Add cherry tomatoes and cook for another 2 minutes.',
+                    'Add the cooked pasta to the skillet with the vegetables.',
+                    'Stir in Parmesan cheese and a splash of reserved pasta water to create a light sauce.',
+                    'Season with salt and pepper. Serve immediately.'
+                ]
+            },
+            {
+                id: 'chocolate-lava-cake',
+                title: 'Molten Chocolate Lava Cake',
+                image: 'LavaCake.jpg',
+                description: 'An indulgent dessert with a warm, gooey chocolate center that flows out like lava. Simply irresistible.',
+                rating: 5.0,
+                reviews: 112,
+                ingredients: [
+                    '1/2 cup Unsalted butter', '4 oz Bittersweet chocolate, chopped', '2 large Eggs', '2 Egg yolks', '1/4 cup Granulated sugar', '2 tbsp All-purpose flour', 'Pinch of salt'
+                ],
+                instructions: [
+                    'Preheat oven to 450°F (230°C). Grease and flour two ramekins.',
+                    'In a microwave-safe bowl, melt butter and chocolate together in 30-second intervals, stirring until smooth.',
+                    'In a separate bowl, whisk together eggs, egg yolks, and sugar until pale and thick.',
+                    'Gently fold the chocolate mixture into the egg mixture.',
+                    'Fold in the flour and salt until just combined.',
+                    'Pour the batter evenly into the prepared ramekins.',
+                    'Bake for 12-14 minutes, until the sides are firm but the center is soft.',
+                    'Let cool for a minute, then carefully invert onto plates and serve immediately.'
+                ]
+            },
+            {
+                id: 'thai-green-curry',
+                title: 'Thai Green Curry',
+                image: 'ThaiGreenCurry.jpg',
+                description: 'A creamy and aromatic curry from Thailand, balanced with sweet, spicy, and savory notes. A true comfort food.',
+                rating: 4.8,
+                reviews: 78,
+                ingredients: [
+                    '1 lb Chicken breast, sliced', '1 can (13.5 oz) Coconut milk', '2 tbsp Green curry paste', '1 cup Bamboo shoots', '1 Red bell pepper, sliced', '1 handful Thai basil leaves', '1 tbsp Fish sauce', '1 tsp Sugar'
+                ],
+                instructions: [
+                    'In a large wok or pot, heat 1/4 cup of coconut milk over medium-high heat until it bubbles and the oil separates.',
+                    'Add the green curry paste and cook for 1 minute until fragrant.',
+                    'Add the sliced chicken and cook until no longer pink.',
+                    'Pour in the rest of the coconut milk and bring to a simmer.',
+                    'Add the bamboo shoots and red bell pepper. Cook for 5-7 minutes.',
+                    'Stir in the fish sauce and sugar.',
+                    'Remove from heat and stir in the Thai basil leaves.',
+                    'Serve hot with steamed jasmine rice.'
+                ]
+            },
+            {
+                id: 'tacos', // Recipe of the day
+                title: 'Spicy Mango & Avocado Tacos',
+                image: 'SpicyMango.jpg',
+                description: 'A refreshing and zesty twist on classic tacos. The sweetness of mango pairs perfectly with creamy avocado and a hint of spice, creating a perfect summer meal.',
+                rating: 4.8,
+                reviews: 24,
+                ingredients: ['8 small Corn tortillas', '1 ripe Mango, diced', '1 Avocado, diced', '1/4 Red onion, finely chopped', '1 Jalapeño, minced', '1/4 cup Cilantro, chopped', '1 Lime, juiced', '1 lb Shrimp or chicken, cooked and seasoned', 'Salt to taste'],
+                instructions: ['In a bowl, gently combine diced mango, avocado, red onion, jalapeño, and cilantro.', 'Squeeze lime juice over the salsa and season with salt. Mix gently.', 'Warm the tortillas in a dry skillet or microwave.', 'Assemble the tacos by filling each tortilla with the cooked shrimp or chicken, and topping with a generous spoonful of the mango avocado salsa.', 'Serve immediately with extra lime wedges.']
+            }
+        ];
+
+        const recipeGrid = document.getElementById('recipe-grid');
+        const searchBar = document.getElementById('search-bar');
+        const darkModeToggle = document.getElementById('dark-mode-toggle');
+        const htmlEl = document.documentElement;
+        
+        const modal = document.getElementById('recipe-modal');
+        const modalContent = document.getElementById('modal-content');
+
+        // Dark Mode functionality
+        const toggleDarkMode = () => {
+            if (localStorage.getItem('theme') === 'dark') {
+                htmlEl.classList.remove('dark');
+                htmlEl.classList.add('light');
+                localStorage.setItem('theme', 'light');
+            } else {
+                htmlEl.classList.remove('light');
+                htmlEl.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        };
+
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            htmlEl.classList.add('dark');
+            htmlEl.classList.remove('light');
+        } else {
+            htmlEl.classList.add('light');
+            htmlEl.classList.remove('dark');
+        }
+        darkModeToggle.addEventListener('click', toggleDarkMode);
+
+        // Display recipes
+        const displayRecipes = (filteredRecipes) => {
+            recipeGrid.innerHTML = '';
+            filteredRecipes.forEach(recipe => {
+                if(recipe.id === 'tacos') return; // Don't show recipe of the day in the grid
+                const card = document.createElement('div');
+                card.className = 'recipe-card bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden';
+                card.innerHTML = `
+                    <div class="h-48 overflow-hidden">
+                        <img src="${recipe.image}" alt="${recipe.title}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold font-playfair mb-2">${recipe.title}</h3>
+                        <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">${recipe.description}</p>
+                        <div class="flex items-center justify-between">
+                             <div class="flex items-center text-amber-500">
+                                ${'<i class="fas fa-star"></i>'.repeat(Math.floor(recipe.rating))}
+                                ${recipe.rating % 1 !== 0 ? '<i class="fas fa-star-half-alt"></i>' : ''}
+                                <span class="text-gray-600 dark:text-gray-400 ml-2 text-sm">${recipe.rating}</span>
+                            </div>
+                            <button class="view-recipe-btn bg-amber-100 dark:bg-gray-700 text-amber-700 dark:text-amber-400 font-semibold py-1 px-3 text-sm rounded-full hover:bg-amber-200 dark:hover:bg-gray-600 transition" data-recipe-id="${recipe.id}">Details</button>
+                        </div>
+                    </div>
+                `;
+                recipeGrid.appendChild(card);
+            });
+        };
+
+        // Search functionality
+        searchBar.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filtered = recipes.filter(recipe => 
+                recipe.title.toLowerCase().includes(searchTerm) || 
+                recipe.description.toLowerCase().includes(searchTerm)
+            );
+            displayRecipes(filtered);
+        });
+        
+        // Modal functionality
+        const openModal = (recipeId) => {
+            const recipe = recipes.find(r => r.id === recipeId);
+            if (!recipe) return;
+            
+            modalContent.innerHTML = `
+                <div class="relative">
+                    <button id="close-modal-btn" class="absolute top-4 right-4 text-2xl text-white bg-black bg-opacity-50 rounded-full w-8 h-8 flex items-center justify-center hover:bg-opacity-75">&times;</button>
+                    <img src="${recipe.image}" alt="${recipe.title}" class="w-full h-64 object-cover rounded-t-lg">
+                </div>
+                <div class="p-8">
+                    <h2 class="text-3xl font-bold font-playfair mb-4">${recipe.title}</h2>
+                    <div class="flex items-center mb-6 text-amber-500">
+                        ${'<i class="fas fa-star"></i>'.repeat(Math.floor(recipe.rating))}
+                        ${recipe.rating % 1 !== 0 ? '<i class="fas fa-star-half-alt"></i>' : ''}
+                        <span class="text-gray-600 dark:text-gray-400 ml-2">${recipe.rating} (${recipe.reviews} reviews)</span>
+                    </div>
+                    
+                    <h3 class="text-xl font-playfair font-semibold border-b border-gray-300 dark:border-gray-600 pb-2 mb-4">Ingredients</h3>
+                    <ul class="list-disc list-inside mb-6 space-y-2">
+                        ${recipe.ingredients.map(ing => `<li>${ing}</li>`).join('')}
+                    </ul>
+                    
+                    <h3 class="text-xl font-playfair font-semibold border-b border-gray-300 dark:border-gray-600 pb-2 mb-4">Instructions</h3>
+                    <ol class="list-decimal list-inside space-y-3">
+                        ${recipe.instructions.map(step => `<li>${step}</li>`).join('')}
+                    </ol>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modalContent.classList.remove('scale-95');
+            }, 10);
+
+            document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+        };
+        
+        const closeModal = () => {
+            modal.classList.add('opacity-0');
+            modalContent.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        };
+
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('view-recipe-btn')) {
+                openModal(e.target.dataset.recipeId);
+            }
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+
+        // Initial display
+        displayRecipes(recipes);
+    </script>
+</body>
+</html>
